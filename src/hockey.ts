@@ -63,6 +63,12 @@ export const ageClass = (name: string) => {
   return m ? Number(m[1]) : null
 }
 
+/** Barneidrett: turneringer for U13 og yngre vises ikke. */
+export const isHiddenTournament = (name?: string) => {
+  const age = ageClass(name ?? '')
+  return age !== null && age <= 13
+}
+
 /** Om et felt er registrert i turneringen; ellers vises «–». */
 export function isTracked(key: keyof Summary, tracked: Tracked) {
   if (key === 'points') return tracked.plusMinus
@@ -194,7 +200,7 @@ export async function fetchPlayer(playerId: string, orgIdHint?: string): Promise
   const failed: Tournament[] = []
 
   const results = await Promise.all(
-    (all ?? []).map(async (t) => {
+    (all ?? []).filter((t) => !isHiddenTournament(t.tournamentName)).map(async (t) => {
       try {
         const res = await fetchTournamentStats(t.tournamentId, playerId)
         const summary = toSummary(res?.tournamentSummary)
@@ -300,7 +306,7 @@ export const fetchTournamentPlayers = (tournamentId: string) =>
 /** Alle kamper for en spiller på tvers av turneringer, nyeste først. */
 export async function fetchPlayerMatches(playerId: number): Promise<Match[]> {
   const ms = await get<Match[]>(`icehockey/Player/${playerId}?numberMatches=1000`)
-  return [...(ms ?? [])].sort((a, b) => b.matchDate.localeCompare(a.matchDate))
+  return (ms ?? []).filter((m) => !isHiddenTournament(m.tournamentName)).sort((a, b) => b.matchDate.localeCompare(a.matchDate))
 }
 
 /** Godtar tournamentId eller en live.hockey.no-lenke med tournamentId=. */

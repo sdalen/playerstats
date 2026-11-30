@@ -6,6 +6,7 @@ import {
   fetchPlayerMatches,
   fetchTournamentPlayers,
   formatDate,
+  isHiddenTournament,
   parseTournamentInput,
   type Match,
   type TournamentPlayer,
@@ -22,7 +23,7 @@ async function cachedPlayerMatches(playerId: number): Promise<Match[]> {
     const raw = localStorage.getItem(STORE_KEY(playerId))
     if (raw) {
       const { at, matches } = JSON.parse(raw) as { at: number; matches: Match[] }
-      if (Date.now() - at < STORE_MAX_AGE_MS) return matches
+      if (Date.now() - at < STORE_MAX_AGE_MS) return matches.filter((m) => !isHiddenTournament(m.tournamentName))
     }
   } catch {
     // ignorer – hent fra API-et

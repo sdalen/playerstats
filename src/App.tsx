@@ -135,6 +135,7 @@ export default function App() {
             sier dataene ingenting om spilletid (istid).
           </li>
           <li>Skudd registreres bare fra U16 og eldre.</li>
+          <li>Turneringer for U13 og yngre vises ikke (barneidrett).</li>
           <li>
             Istid og +/− registreres bare i turneringer med Wisehockey-sporing (typisk EHL, U20 Elite og U18 Elite). I
             andre turneringer er +/− ikke pålitelig, og begge vises ikke.
